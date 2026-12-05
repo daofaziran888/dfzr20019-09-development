@@ -11,8 +11,11 @@ from app.seed import SEED_ROWS
 
 
 class Store:
-    def __init__(self):
-        self.path = Path(os.environ.get("WORKBENCH_DB", "runtime/workbench.sqlite3"))
+    def __init__(self, path: "str | os.PathLike[str] | None" = None):
+        if path is not None:
+            self.path = Path(path)
+        else:
+            self.path = Path(os.environ.get("WORKBENCH_DB", "runtime/workbench.sqlite3"))
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.active = ContextVar("workbench_transaction", default=None)
         with closing(self.connect()) as db, db:
